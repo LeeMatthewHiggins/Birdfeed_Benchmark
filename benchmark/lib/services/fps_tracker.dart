@@ -5,61 +5,48 @@ class FpsTracker {
 
   final int maxSamples;
   final int smoothingSamples;
-  final Queue<double> _fpsSamples = Queue<double>();
+  final Queue<double> _frameTimes = Queue<double>();
   final Queue<double> _smoothingSamples = Queue<double>();
 
-  double _currentFps = 0;
-
-  double get currentFps => _currentFps;
+  double get currentFps => _rate(_smoothingSamples);
   double get minFps {
-    if (_fpsSamples.isEmpty) return 0;
-    return _fpsSamples.reduce((a, b) => a < b ? a : b);
+    if (_frameTimes.isEmpty) return 0;
+    return 1 / _frameTimes.reduce((a, b) => a > b ? a : b);
   }
 
   double get maxFps {
-    if (_fpsSamples.isEmpty) return 0;
-    return _fpsSamples.reduce((a, b) => a > b ? a : b);
+    if (_frameTimes.isEmpty) return 0;
+    return 1 / _frameTimes.reduce((a, b) => a < b ? a : b);
   }
 
-  double get averageFps {
-    if (_fpsSamples.isEmpty) return 0;
-    final sum = _fpsSamples.reduce((a, b) => a + b);
-    return sum / _fpsSamples.length;
+  double get averageFps => _rate(_frameTimes);
+
+  // The elapsed time of slow frames must count in full.
+  double _rate(Queue<double> times) {
+    if (times.isEmpty) return 0;
+    return times.length / times.reduce((a, b) => a + b);
   }
 
-  List<double> get fpsHistory => _fpsSamples.toList();
+  List<double> get fpsHistory => _frameTimes.map((s) => 1 / s).toList();
 
   void recordFrame(double deltaSeconds) {
-    if (deltaSeconds <= 0) return;
+    if (!deltaSeconds.isFinite || deltaSeconds <= 0) return;
 
-    final instantFps = 1.0 / deltaSeconds;
-
-    _fpsSamples.add(instantFps);
-    if (_fpsSamples.length > maxSamples) {
-      _fpsSamples.removeFirst();
+    _frameTimes.add(deltaSeconds);
+    if (_frameTimes.length > maxSamples) {
+      _frameTimes.removeFirst();
     }
 
-    _smoothingSamples.add(instantFps);
+    _smoothingSamples.add(deltaSeconds);
     if (_smoothingSamples.length > smoothingSamples) {
       _smoothingSamples.removeFirst();
-    }
-
-    if (_smoothingSamples.isNotEmpty) {
-      final smoothSum = _smoothingSamples.reduce((a, b) => a + b);
-      _currentFps = smoothSum / _smoothingSamples.length;
-    } else {
-      _currentFps = instantFps;
     }
   }
 
   void reset() {
-    _fpsSamples.clear();
+    _frameTimes.clear();
     _smoothingSamples.clear();
-    _currentFps = 0;
   }
 
-  void dispose() {
-    _fpsSamples.clear();
-    _smoothingSamples.clear();
-  }
+  void dispose() => reset();
 }

@@ -7,12 +7,14 @@ class FileDropZone extends StatefulWidget {
     required this.onFileDropped,
     required this.allowedExtensions,
     this.fileName,
+    this.fileDescription,
     super.key,
   });
 
   final Future<bool> Function(List<int> bytes, String fileName) onFileDropped;
   final List<String> allowedExtensions;
   final String? fileName;
+  final String? fileDescription;
 
   @override
   State<FileDropZone> createState() => _FileDropZoneState();
@@ -92,7 +94,7 @@ class _FileDropZoneState extends State<FileDropZone> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Drop a new ${_formatExtensions()} file to replace',
+            'Drop ${_fileLabel()} to replace',
             style: const TextStyle(fontSize: 12, color: Colors.grey),
           ),
         ],
@@ -105,7 +107,7 @@ class _FileDropZoneState extends State<FileDropZone> {
         const Icon(Icons.upload_file, size: 32),
         const SizedBox(height: 8),
         Text(
-          'Drag and drop a ${_formatExtensions()} file here',
+          'Drop ${_fileLabel()} here',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
@@ -117,12 +119,9 @@ class _FileDropZoneState extends State<FileDropZone> {
     );
   }
 
-  String _formatExtensions() {
-    if (widget.allowedExtensions.length == 1) {
-      return widget.allowedExtensions.first;
-    }
-    return widget.allowedExtensions.join(' or ');
-  }
+  String _fileLabel() =>
+      widget.fileDescription ??
+      'a ${widget.allowedExtensions.join(' or ')} file';
 
   Color _getBackgroundColor() {
     if (_isDragging) return Colors.blue.withValues(alpha: 0.1);
@@ -156,8 +155,7 @@ class _FileDropZoneState extends State<FileDropZone> {
 
     if (!_isValidFile(fileName)) {
       setState(() {
-        _errorMessage =
-            'Invalid file type. Only ${_formatExtensions()} files are supported.';
+        _errorMessage = 'Invalid file type. Expected ${_fileLabel()}.';
       });
       return;
     }
@@ -224,8 +222,7 @@ class _FileDropZoneState extends State<FileDropZone> {
 
       if (!_isValidFile(fileName)) {
         setState(() {
-          _errorMessage =
-              'Invalid file type. Expected ${_formatExtensions()} file';
+          _errorMessage = 'Invalid file type. Expected ${_fileLabel()}.';
         });
         return;
       }

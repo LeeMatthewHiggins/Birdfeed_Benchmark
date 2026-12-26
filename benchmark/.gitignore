@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Keep the benchmark dependency set reproducible.
+!pubspec.lock

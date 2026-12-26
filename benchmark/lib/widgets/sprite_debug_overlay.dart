@@ -5,77 +5,55 @@ class SpriteDebugOverlay extends StatelessWidget {
   const SpriteDebugOverlay({
     required this.metrics,
     required this.cellSize,
+    this.showGrid = true,
     super.key,
   });
 
   final SpriteMetrics metrics;
   final int cellSize;
-
-  static const Color _kMetricsBackgroundColor = Color(0xCC000000);
-  static const Color _kMetricsTextColor = Colors.white;
-  static const double _kMetricsFontSize = 14;
-  static const double _kMetricsPadding = 12;
+  final bool showGrid;
 
   @override
   Widget build(BuildContext context) {
+    final coverage = metrics.coverage;
+    final hasDrops = coverage?.hasDrops ?? false;
+    final lines = [
+      if (coverage != null) ...[
+        'Dropped ${coverage.droppedSprites}  ·  Partial ${coverage.partialSprites}',
+        'Peak per cell ${coverage.peakRequestedPerCell}  ·  Overflowed cells ${coverage.overflowedCells}',
+      ],
+      if (showGrid) ...[
+        'Grid ${metrics.gridColumns} × ${metrics.gridRows}  ·  Texture ${metrics.positionTextureWidth} × ${metrics.positionTextureHeight}',
+        'Retained per cell  ·  Avg ${metrics.avgSpritesPerCell.toStringAsFixed(1)}  ·  Max ${metrics.maxSpritesPerCell}',
+      ],
+    ];
     return Stack(
       children: [
-        CustomPaint(
-          painter: _CellGridPainter(
-            metrics: metrics,
-            cellSize: cellSize,
+        if (showGrid)
+          CustomPaint(
+            painter: _CellGridPainter(
+              metrics: metrics,
+              cellSize: cellSize,
+            ),
+            size: Size.infinite,
           ),
-          size: Size.infinite,
-        ),
-        Positioned(
-          bottom: _kMetricsPadding,
-          right: _kMetricsPadding,
+        Align(
+          alignment: Alignment.bottomLeft,
           child: Container(
-            padding: const EdgeInsets.all(_kMetricsPadding),
+            margin: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             decoration: BoxDecoration(
-              color: _kMetricsBackgroundColor,
+              color:
+                  hasDrops ? const Color(0xE680260F) : const Color(0xCC000000),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildMetric(
-                    'Grid', '${metrics.gridColumns}x${metrics.gridRows}',),
-                _buildMetric('Data Texture',
-                    '${metrics.positionTextureWidth}x${metrics.positionTextureHeight}',),
-                _buildMetric(
-                    'Avg/Cell', metrics.avgSpritesPerCell.toStringAsFixed(1),),
-                _buildMetric('Max/Cell', '${metrics.maxSpritesPerCell}'),
-              ],
+            child: Text(
+              lines.join('\n'),
+              style: const TextStyle(color: Colors.white, fontSize: 13),
             ),
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildMetric(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Text(
-            '$label: ',
-            style: const TextStyle(
-              color: _kMetricsTextColor,
-              fontSize: _kMetricsFontSize,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.green,
-              fontSize: _kMetricsFontSize,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

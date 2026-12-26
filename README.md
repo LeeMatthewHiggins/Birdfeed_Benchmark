@@ -11,6 +11,7 @@ A high-performance 2D rendering benchmark tool built with Flutter, demonstrating
 Birdfeed Benchmark compares rendering performance between:
 - **Rive** - Vector graphics with native rendering
 - **GIF** - Raster graphics with Flutter's CustomPaint
+- **MegaSprite** - [Replay and compare the local Atlas and Shader renderers](benchmark/README.md)
 
 The benchmark renders thousands of animated particles with realistic physics, providing real-time FPS metrics to help you understand rendering performance characteristics.
 
@@ -53,6 +54,8 @@ The Entity-Component-System pattern provides:
 - Dart SDK ^3.5.0
 
 ### Setup
+
+Keep a [MegaSprite](https://github.com/LeeMatthewHiggins/megasprite) checkout next to this repository. The app resolves `../../megasprite` from `benchmark/`. The local version must include the frame tracking and coverage APIs. See the [benchmark guide](benchmark/README.md) for the macOS profile command.
 
 ```bash
 # Install dependencies
