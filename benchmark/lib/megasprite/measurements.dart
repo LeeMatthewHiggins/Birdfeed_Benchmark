@@ -24,6 +24,13 @@ class Measurements {
   final _samples = <int, FrameTiming?>{};
   final _intervals = <int>[];
   final _ages = <int>[];
+  // Reuse three marks. Timings can arrive in a later batch, out of order.
+  final _previous = _FrameMark();
+  final _beforeGap = _FrameMark();
+  final _afterGap = _FrameMark();
+  int _maxIntervalUs = 0;
+  int? _warmupFrame;
+  FrameTiming? _warmupTiming;
   int? _lastTime;
   int? _lastDraw;
   int _fresh = 0;
@@ -54,14 +61,28 @@ class Measurements {
     final start = _lastTime;
     _lastTime = timestampUs;
     if (drawn != null) _lastDraw = drawn;
-    if (warmup) return;
+    if (warmup) {
+      _previous.record(frameNumber, tick, drawn);
+      _warmupFrame = frameNumber;
+      _warmupTiming = null;
+      return;
+    }
     if (start == null ||
         timestampUs <= start ||
         _samples.containsKey(frameNumber)) {
       throw StateError('Invalid frame boundary. Check platform frame timings.');
     }
     _samples[frameNumber] = null;
-    _intervals.add(timestampUs - start);
+    final interval = timestampUs - start;
+    _intervals.add(interval);
+    // Keep the earliest maximum. Include blanks and repeats as observed,
+    // even though the freshness logic retains the last nonblank draw.
+    if (interval > _maxIntervalUs) {
+      _maxIntervalUs = interval;
+      _beforeGap.record(_previous.frameNumber, _previous.tick, _previous.drawn);
+      _afterGap.record(frameNumber, tick, drawn);
+    }
+    _previous.record(frameNumber, tick, drawn);
     if (drawn == null) {
       _blank++;
       return;
@@ -106,6 +127,9 @@ class Measurements {
     for (final timing in batch) {
       if (_samples.containsKey(timing.frameNumber)) {
         _samples[timing.frameNumber] = timing;
+      } else if (timing.frameNumber == _warmupFrame) {
+        // Context for the first interval only. Exclude from measured samples.
+        _warmupTiming = timing;
       }
     }
   }
@@ -137,7 +161,18 @@ class Measurements {
               t.rasterDuration.inMicroseconds > budget,
         )
         .length;
-    final longIntervals = _intervals.where((v) => v > 1.5 * budget).length;
+    // Estimate missed refresh opportunities from the paint intervals. These
+    // are independent of repeated draw IDs and actual display presentation.
+    int missedSlots(int interval) =>
+        interval > 1.5 * budget ? (interval / budget).round() - 1 : 0;
+    var longIntervals = 0;
+    var estimatedMissedSlots = 0;
+    for (final interval in _intervals) {
+      final missed = missedSlots(interval);
+      if (missed == 0) continue;
+      longIntervals++;
+      estimatedMissedSlots += missed;
+    }
     return {
       'scene': workload.name,
       'repeat': repeat,
@@ -161,6 +196,20 @@ class Measurements {
           distribution(matched.map((t) => t.rasterDuration.inMicroseconds)),
       'overBudgetFrames': overBudget,
       'longIntervals': longIntervals,
+      'maxIntervalUs': _maxIntervalUs,
+      'estimatedMissedSlots': estimatedMissedSlots,
+      'worstGap': _intervals.isEmpty
+          ? null
+          : {
+              'intervalUs': _maxIntervalUs,
+              'estimatedMissedSlots': missedSlots(_maxIntervalUs),
+              'before': _beforeGap.describe(
+                _beforeGap.frameNumber == _warmupFrame
+                    ? _warmupTiming
+                    : _samples[_beforeGap.frameNumber],
+              ),
+              'after': _afterGap.describe(_samples[_afterGap.frameNumber]),
+            },
       'uploadBytes': _textureBytes,
       'maxRequestedPerCell': _maxPeak,
       'maxPartialSprites': _maxPartial,
@@ -176,4 +225,25 @@ class Measurements {
       'cleanCadence': eligible && longIntervals == 0 && overBudget == 0,
     };
   }
+}
+
+class _FrameMark {
+  late int frameNumber;
+  late int tick;
+  int? drawn;
+
+  void record(int number, int requested, int? actual) {
+    frameNumber = number;
+    tick = requested;
+    drawn = actual;
+  }
+
+  Map<String, int?> describe(FrameTiming? timing) => {
+        'frameNumber': frameNumber,
+        'tick': tick,
+        'drawn': drawn,
+        'uiUs': timing?.buildDuration.inMicroseconds,
+        'rasterUs': timing?.rasterDuration.inMicroseconds,
+        'vsyncOverheadUs': timing?.vsyncOverhead.inMicroseconds,
+      };
 }

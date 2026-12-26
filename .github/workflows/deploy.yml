@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: LeeMatthewHiggins/megasprite
-          ref: 1e1fedd759efbe56b3cf6208e5ac952926a26f22
+          ref: c77ab2329566d6f14e4ded9c969a5f5857c04c48
           path: megasprite
           persist-credentials: false
 

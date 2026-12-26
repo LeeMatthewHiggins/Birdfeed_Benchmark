@@ -71,7 +71,7 @@ def provenance(skip_checks):
     }
 
 
-def run_profile(timeout):
+def run_profile(timeout, activate=False):
     reports = []
     with subprocess.Popen([APP], cwd=ROOT, stdout=subprocess.PIPE, text=True) as app:
         # A blocked read (including an app that prints nothing) must time out.
@@ -80,6 +80,11 @@ def run_profile(timeout):
         try:
             for line in app.stdout:
                 if line.startswith("MEGASPRITE_PROGRESS "):
+                    if activate:
+                        # The first progress event means the bundle is running.
+                        # Request focus once, during setup before timed paints.
+                        subprocess.run(["open", APP.parents[2]], check=True)
+                        activate = False
                     print(line.rstrip(), flush=True)
                 elif line.startswith("MEGASPRITE_JSON "):
                     reports.append(line.split(" ", 1)[1])
@@ -109,6 +114,10 @@ def main():
     parser.add_argument("--timeout", type=int, default=300, help="Profile app timeout in seconds")
     parser.add_argument("--output", type=Path, default=ROOT / "build/megasprite-baseline.json")
     parser.add_argument("--skip-pixel-checks", action="store_true")
+    parser.add_argument("--activate", action="store_true",
+                        help="Bring the running benchmark window to the front once at startup")
+    parser.add_argument("--grid-only", action="store_true",
+                        help="Time only the 100k grid, retaining both renderers and headless controls")
     parser.add_argument("--shader-batch", action="store_true",
                         help="Use a preallocated SpriteBatch in shader trials only")
     parser.add_argument("--require-clean-100k", action="store_true",
@@ -130,14 +139,25 @@ def main():
     metadata = provenance(args.skip_pixel_checks)
     defines = [f"--dart-define=BENCH_{key.upper()}={getattr(args, key)}"
                for key in ("frames", "warmup", "repeats", "seed")]
+    defines.append(f"--dart-define=BENCH_GRID_ONLY={str(args.grid_only).lower()}")
     defines.append(f"--dart-define=BENCH_SHADER_BATCH={str(args.shader_batch).lower()}")
     subprocess.run(
         ["flutter", "build", "macos", "--profile", "--no-pub",
          "-t", "lib/megasprite_profile.dart", *defines], cwd=ROOT, check=True,
     )
-    report = run_profile(args.timeout)
+    metadata["activationRequested"] = args.activate
+    report = run_profile(args.timeout, args.activate)
+    scenes = ["grid100k"] if args.grid_only else [
+        "scatter2k", "scatter10k", "grid100k", "overflow"
+    ]
+    expected = {(i, scene, renderer)
+                for i in range(1, args.repeats + 1)
+                for scene in scenes for renderer in ("atlas", "shader")}
+    actual = {(run.get("repeat"), run.get("scene"), run.get("renderer"))
+              for run in report["runs"]}
     if (report.get("mode") != "profile"
-            or len(report["runs"]) != args.repeats * 8
+            or report.get("gridOnly") is not args.grid_only
+            or len(report["runs"]) != len(expected) or actual != expected
             or report.get("shaderBatch") is not args.shader_batch
             or any(run.get("submission") != (
                 "batch" if args.shader_batch and run["renderer"] == "shader" else "list"
@@ -160,6 +180,7 @@ def main():
           f"{sum(r['repeated'] for r in grid)} repeats, "
           f"{sum(r['skippedBetweenDraws'] for r in grid)} skips, "
           f"{sum(r['longIntervals'] for r in grid)} long intervals, "
+          f"{sum(r['estimatedMissedSlots'] for r in grid)} estimated missed slots, "
           f"{sum(r['overBudgetFrames'] for r in grid)} stage overruns, "
           f"clean 120 Hz={clean}")
     return 0 if report["passed"] and (clean or not args.require_clean_100k) else 1

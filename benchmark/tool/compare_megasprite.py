@@ -25,6 +25,8 @@ def load(path):
         "schema", "platform", "impeller", "width", "height", "dpr", "refreshHz",
         "seed", "warmup",
     )}
+    settings["gridOnly"] = report.get("gridOnly", False)
+    settings["activationRequested"] = provenance.get("activationRequested", False)
     settings.update(hardware=provenance["platform"], flutter=provenance["flutter"])
     return settings, rows
 
@@ -36,8 +38,8 @@ def main():
     args = parser.parse_args()
     reference, first = load(args.reference)
     baseline = rate(first)
-    print("| Capture | Input | Fresh/s | Speedup | Fresh / paints | Repeats | Skips | Long gaps | Over budget | Peak bytes |")
-    print("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    print("| Capture | Input | Fresh/s | Speedup | Fresh / paints | Repeats | Skips | Long gaps | Est. missed slots | Over budget | Peak bytes |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     show(args.reference, first, baseline)
     for path in args.candidates:
         settings, rows = load(path)
@@ -56,6 +58,8 @@ def show(path, rows, baseline):
     def total(key):
         return sum(r[key] for r in rows)
 
+    missed = (total("estimatedMissedSlots")
+              if all("estimatedMissedSlots" in r for r in rows) else "—")
     hz = rate(rows)
     inputs = {r.get("submission", "list") for r in rows}
     if len(inputs) != 1 or not baseline:
@@ -63,7 +67,7 @@ def show(path, rows, baseline):
     print(f"| {path.stem} | {inputs.pop()} | {hz:.2f} | {hz / baseline:.2f}× "
           f"| {total('freshDraws'):,} / {total('frames'):,} | {total('repeated')} "
           f"| {total('skippedBetweenDraws')} | {total('longIntervals')} "
-          f"| {total('overBudgetFrames')} | {max(r['uploadBytes'] for r in rows):,} |")
+          f"| {missed} | {total('overBudgetFrames')} | {max(r['uploadBytes'] for r in rows):,} |")
 
 
 if __name__ == "__main__":

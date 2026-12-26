@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "seed": 42,
+  "shaderBatch": true,
+  "gridOnly": true,
+  "warmup": 30,
+  "frames": 600,
+  "repeats": 2,
+  "width": 512,
+  "height": 288,
+  "dpr": 2.0,
+  "refreshHz": 120.0,
+  "impeller": false,
+  "mode": "profile",
+  "platform": "macOS",
+  "runs": [
+    {"scene":"grid100k","repeat":1,"renderer":"atlas","sprites":100000,"side":1,"cell":null,"frames":600,"timedFrames":600,"elapsedUs":5033316,"paintHz":119.20570852296974,"freshDrawHz":119.20570852296974,"freshDraws":600,"blank":0,"repeated":0,"skippedBetweenDraws":0,"ageTicks":{"p50":0,"p95":0,"p99":0},"intervalUs":{"p50":8333,"p95":8334,"p99":8334},"uiUs":{"p50":4674,"p95":6844,"p99":7501},"rasterUs":{"p50":2483,"p95":2673,"p99":2746},"overBudgetFrames":2,"longIntervals":1,"maxIntervalUs":41673,"estimatedMissedSlots":4,"worstGap":{"intervalUs":41673,"estimatedMissedSlots":4,"before":{"frameNumber":50,"tick":45,"drawn":45,"uiUs":4986,"rasterUs":2615,"vsyncOverheadUs":34110},"after":{"frameNumber":51,"tick":46,"drawn":46,"uiUs":7580,"rasterUs":2695,"vsyncOverheadUs":115}},"uploadBytes":null,"maxRequestedPerCell":0,"maxPartialSprites":0,"maxDroppedSprites":0,"freshDrawsWithDrops":0,"unexpectedCoverage":0,"worstCoverage":null,"expectedDrops":0,"mismatchedPixels":0,"finalMismatchedPixels":0,"passed":true,"eligible":true,"cleanCadence":false,"submission":"list"},
+    {"scene":"grid100k","repeat":1,"renderer":"shader","sprites":100000,"side":1,"cell":16,"frames":600,"timedFrames":600,"elapsedUs":4999982,"paintHz":120.00043200155521,"freshDrawHz":120.00043200155521,"freshDraws":600,"blank":0,"repeated":0,"skippedBetweenDraws":0,"ageTicks":{"p50":1,"p95":1,"p99":1},"intervalUs":{"p50":8333,"p95":8334,"p99":8334},"uiUs":{"p50":2951,"p95":3240,"p99":3277},"rasterUs":{"p50":139,"p95":216,"p99":288},"overBudgetFrames":0,"longIntervals":0,"maxIntervalUs":8334,"estimatedMissedSlots":0,"worstGap":{"intervalUs":8334,"estimatedMissedSlots":0,"before":{"frameNumber":669,"tick":32,"drawn":31,"uiUs":2919,"rasterUs":124,"vsyncOverheadUs":216},"after":{"frameNumber":670,"tick":33,"drawn":32,"uiUs":2951,"rasterUs":151,"vsyncOverheadUs":84}},"uploadBytes":1260288,"maxRequestedPerCell":182,"maxPartialSprites":0,"maxDroppedSprites":0,"freshDrawsWithDrops":0,"unexpectedCoverage":0,"worstCoverage":{"submittedSprites":100000,"invalidSprites":0,"offscreenSprites":0,"visibleSprites":100000,"completeSprites":100000,"partialSprites":0,"droppedSprites":0,"affectedSprites":0,"requestedReferences":100000,"retainedReferences":100000,"droppedReferences":0,"overflowedCells":0,"peakRequestedPerCell":182,"hasDrops":false},"expectedDrops":0,"mismatchedPixels":0,"finalMismatchedPixels":0,"passed":true,"eligible":true,"cleanCadence":true,"submission":"batch"},
+    {"scene":"grid100k","repeat":2,"renderer":"shader","sprites":100000,"side":1,"cell":16,"frames":600,"timedFrames":600,"elapsedUs":5016648,"paintHz":119.60177393351098,"freshDrawHz":119.60177393351098,"freshDraws":600,"blank":0,"repeated":0,"skippedBetweenDraws":0,"ageTicks":{"p50":1,"p95":1,"p99":1},"intervalUs":{"p50":8333,"p95":8334,"p99":8334},"uiUs":{"p50":3043,"p95":3235,"p99":3264},"rasterUs":{"p50":136,"p95":170,"p99":235},"overBudgetFrames":0,"longIntervals":1,"maxIntervalUs":25000,"estimatedMissedSlots":2,"worstGap":{"intervalUs":25000,"estimatedMissedSlots":2,"before":{"frameNumber":1788,"tick":519,"drawn":518,"uiUs":1877,"rasterUs":210,"vsyncOverheadUs":21891},"after":{"frameNumber":1789,"tick":520,"drawn":519,"uiUs":2333,"rasterUs":734,"vsyncOverheadUs":212}},"uploadBytes":1260288,"maxRequestedPerCell":182,"maxPartialSprites":0,"maxDroppedSprites":0,"freshDrawsWithDrops":0,"unexpectedCoverage":0,"worstCoverage":{"submittedSprites":100000,"invalidSprites":0,"offscreenSprites":0,"visibleSprites":100000,"completeSprites":100000,"partialSprites":0,"droppedSprites":0,"affectedSprites":0,"requestedReferences":100000,"retainedReferences":100000,"droppedReferences":0,"overflowedCells":0,"peakRequestedPerCell":182,"hasDrops":false},"expectedDrops":0,"mismatchedPixels":0,"finalMismatchedPixels":0,"passed":true,"eligible":true,"cleanCadence":false,"submission":"batch"},
+    {"scene":"grid100k","repeat":2,"renderer":"atlas","sprites":100000,"side":1,"cell":null,"frames":600,"timedFrames":600,"elapsedUs":4999982,"paintHz":120.00043200155521,"freshDrawHz":120.00043200155521,"freshDraws":600,"blank":0,"repeated":0,"skippedBetweenDraws":0,"ageTicks":{"p50":0,"p95":0,"p99":0},"intervalUs":{"p50":8333,"p95":8334,"p99":8334},"uiUs":{"p50":4673,"p95":6808,"p99":7535},"rasterUs":{"p50":2473,"p95":2648,"p99":2756},"overBudgetFrames":0,"longIntervals":0,"maxIntervalUs":8334,"estimatedMissedSlots":0,"worstGap":{"intervalUs":8334,"estimatedMissedSlots":0,"before":{"frameNumber":1932,"tick":31,"drawn":31,"uiUs":3747,"rasterUs":2901,"vsyncOverheadUs":256},"after":{"frameNumber":1933,"tick":32,"drawn":32,"uiUs":4186,"rasterUs":2587,"vsyncOverheadUs":319}},"uploadBytes":null,"maxRequestedPerCell":0,"maxPartialSprites":0,"maxDroppedSprites":0,"freshDrawsWithDrops":0,"unexpectedCoverage":0,"worstCoverage":null,"expectedDrops":0,"mismatchedPixels":0,"finalMismatchedPixels":0,"passed":true,"eligible":true,"cleanCadence":true,"submission":"list"}
+  ],
+  "passed": true,
+  "provenance": {
+    "flutter": {
+      "flutterVersion": "3.44.4",
+      "frameworkRevision": "ad70ec4617166f1c38e5d2bfd388af71fda14f06",
+      "engineRevision": "a10d8ac38de835021c8d2f920dbf50a920ccc030",
+      "dartSdkVersion": "3.12.2"
+    },
+    "platform": {
+      "macOS": "15.6",
+      "architecture": "arm64",
+      "model": "Mac15,6",
+      "cpu": "Apple M3 Pro"
+    },
+    "benchmark": {
+      "revision": "f2a10bf0481d979771a5457bd7b44e201673d23c",
+      "dirty": true,
+      "sourceSha256": "6dc556404c1ca55c0c29531045e4de61c6ef5221180252f87726e7af342c9fb5"
+    },
+    "megasprite": {
+      "revision": "1e1fedd759efbe56b3cf6208e5ac952926a26f22",
+      "dirty": false,
+      "sourceSha256": "d7e6fdb6f6cb6deb3a05e74f2e1c9c081110af897c5caa3f5af67c86100ac5a0"
+    },
+    "localPackagePath": "../../megasprite",
+    "pixelChecks": "passed"
+  }
+}

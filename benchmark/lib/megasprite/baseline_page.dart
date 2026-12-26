@@ -13,6 +13,7 @@ const _warmup = int.fromEnvironment('BENCH_WARMUP', defaultValue: 30);
 const _frames = int.fromEnvironment('BENCH_FRAMES', defaultValue: 120);
 const _repeats = int.fromEnvironment('BENCH_REPEATS', defaultValue: 2);
 const _seed = int.fromEnvironment('BENCH_SEED', defaultValue: 42);
+const _gridOnly = bool.fromEnvironment('BENCH_GRID_ONLY');
 const _shaderBatch = bool.fromEnvironment('BENCH_SHADER_BATCH');
 
 class BaselinePage extends StatefulWidget {
@@ -76,6 +77,7 @@ class _BaselinePageState extends State<BaselinePage>
           MegaSpritePainterType.shader,
         ];
         for (final scene in Workload.values) {
+          if (_gridOnly && scene != Workload.grid100k) continue;
           for (final type in repeat.isOdd ? order : order.reversed) {
             if (!mounted) return;
             if (view.devicePixelRatio != dpr ||
@@ -106,6 +108,7 @@ class _BaselinePageState extends State<BaselinePage>
         'schema': 1,
         'seed': _seed,
         'shaderBatch': _shaderBatch,
+        'gridOnly': _gridOnly,
         'warmup': _warmup,
         'frames': _frames,
         'repeats': _repeats,

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "seed": 42,
+  "shaderBatch": true,
+  "gridOnly": true,
+  "warmup": 30,
+  "frames": 600,
+  "repeats": 2,
+  "width": 512,
+  "height": 288,
+  "dpr": 2.0,
+  "refreshHz": 120.0,
+  "impeller": false,
+  "mode": "profile",
+  "platform": "macOS",
+  "runs": [
+    {"scene":"grid100k","repeat":1,"renderer":"atlas","sprites":100000,"side":1,"cell":null,"frames":600,"timedFrames":600,"elapsedUs":5033314,"paintHz":119.20575588965838,"freshDrawHz":119.20575588965838,"freshDraws":600,"blank":0,"repeated":0,"skippedBetweenDraws":0,"ageTicks":{"p50":0,"p95":0,"p99":0},"intervalUs":{"p50":8333,"p95":8334,"p99":8334},"uiUs":{"p50":4760,"p95":7150,"p99":7871},"rasterUs":{"p50":2496,"p95":2700,"p99":2782},"overBudgetFrames":3,"longIntervals":1,"maxIntervalUs":41666,"estimatedMissedSlots":4,"worstGap":{"intervalUs":41666,"estimatedMissedSlots":4,"before":{"frameNumber":64,"tick":62,"drawn":62,"uiUs":8011,"rasterUs":2656,"vsyncOverheadUs":29445},"after":{"frameNumber":65,"tick":63,"drawn":63,"uiUs":4272,"rasterUs":2782,"vsyncOverheadUs":232}},"uploadBytes":null,"maxRequestedPerCell":0,"maxPartialSprites":0,"maxDroppedSprites":0,"freshDrawsWithDrops":0,"unexpectedCoverage":0,"worstCoverage":null,"expectedDrops":0,"mismatchedPixels":0,"finalMismatchedPixels":0,"passed":true,"eligible":true,"cleanCadence":false,"submission":"list"},
+    {"scene":"grid100k","repeat":1,"renderer":"shader","sprites":100000,"side":1,"cell":16,"frames":600,"timedFrames":600,"elapsedUs":4999981,"paintHz":120.0004560017328,"freshDrawHz":120.0004560017328,"freshDraws":600,"blank":0,"repeated":0,"skippedBetweenDraws":0,"ageTicks":{"p50":1,"p95":1,"p99":1},"intervalUs":{"p50":8333,"p95":8334,"p99":8334},"uiUs":{"p50":3231,"p95":3278,"p99":3315},"rasterUs":{"p50":142,"p95":172,"p99":187},"overBudgetFrames":0,"longIntervals":0,"maxIntervalUs":8334,"estimatedMissedSlots":0,"worstGap":{"intervalUs":8334,"estimatedMissedSlots":0,"before":{"frameNumber":665,"tick":31,"drawn":30,"uiUs":3271,"rasterUs":148,"vsyncOverheadUs":99},"after":{"frameNumber":666,"tick":32,"drawn":31,"uiUs":3124,"rasterUs":140,"vsyncOverheadUs":234}},"uploadBytes":421632,"maxRequestedPerCell":182,"maxPartialSprites":0,"maxDroppedSprites":0,"freshDrawsWithDrops":0,"unexpectedCoverage":0,"worstCoverage":{"submittedSprites":100000,"invalidSprites":0,"offscreenSprites":0,"visibleSprites":100000,"completeSprites":100000,"partialSprites":0,"droppedSprites":0,"affectedSprites":0,"requestedReferences":100000,"retainedReferences":100000,"droppedReferences":0,"overflowedCells":0,"peakRequestedPerCell":182,"hasDrops":false},"expectedDrops":0,"mismatchedPixels":0,"finalMismatchedPixels":0,"passed":true,"eligible":true,"cleanCadence":true,"submission":"batch"},
+    {"scene":"grid100k","repeat":2,"renderer":"shader","sprites":100000,"side":1,"cell":16,"frames":600,"timedFrames":600,"elapsedUs":5016648,"paintHz":119.60177393351098,"freshDrawHz":119.60177393351098,"freshDraws":600,"blank":0,"repeated":0,"skippedBetweenDraws":0,"ageTicks":{"p50":1,"p95":1,"p99":1},"intervalUs":{"p50":8333,"p95":8334,"p99":8334},"uiUs":{"p50":3213,"p95":3281,"p99":3317},"rasterUs":{"p50":144,"p95":183,"p99":279},"overBudgetFrames":0,"longIntervals":1,"maxIntervalUs":25000,"estimatedMissedSlots":2,"worstGap":{"intervalUs":25000,"estimatedMissedSlots":2,"before":{"frameNumber":1810,"tick":544,"drawn":543,"uiUs":2210,"rasterUs":240,"vsyncOverheadUs":20558},"after":{"frameNumber":1811,"tick":545,"drawn":544,"uiUs":2345,"rasterUs":870,"vsyncOverheadUs":216}},"uploadBytes":421632,"maxRequestedPerCell":182,"maxPartialSprites":0,"maxDroppedSprites":0,"freshDrawsWithDrops":0,"unexpectedCoverage":0,"worstCoverage":{"submittedSprites":100000,"invalidSprites":0,"offscreenSprites":0,"visibleSprites":100000,"completeSprites":100000,"partialSprites":0,"droppedSprites":0,"affectedSprites":0,"requestedReferences":100000,"retainedReferences":100000,"droppedReferences":0,"overflowedCells":0,"peakRequestedPerCell":182,"hasDrops":false},"expectedDrops":0,"mismatchedPixels":0,"finalMismatchedPixels":0,"passed":true,"eligible":true,"cleanCadence":false,"submission":"batch"},
+    {"scene":"grid100k","repeat":2,"renderer":"atlas","sprites":100000,"side":1,"cell":null,"frames":600,"timedFrames":600,"elapsedUs":4999981,"paintHz":120.0004560017328,"freshDrawHz":120.0004560017328,"freshDraws":600,"blank":0,"repeated":0,"skippedBetweenDraws":0,"ageTicks":{"p50":0,"p95":0,"p99":0},"intervalUs":{"p50":8333,"p95":8334,"p99":8334},"uiUs":{"p50":4797,"p95":6913,"p99":7415},"rasterUs":{"p50":2464,"p95":2660,"p99":2762},"overBudgetFrames":0,"longIntervals":0,"maxIntervalUs":8334,"estimatedMissedSlots":0,"worstGap":{"intervalUs":8334,"estimatedMissedSlots":0,"before":{"frameNumber":1930,"tick":32,"drawn":32,"uiUs":4524,"rasterUs":2613,"vsyncOverheadUs":968},"after":{"frameNumber":1931,"tick":33,"drawn":33,"uiUs":4451,"rasterUs":2378,"vsyncOverheadUs":388}},"uploadBytes":null,"maxRequestedPerCell":0,"maxPartialSprites":0,"maxDroppedSprites":0,"freshDrawsWithDrops":0,"unexpectedCoverage":0,"worstCoverage":null,"expectedDrops":0,"mismatchedPixels":0,"finalMismatchedPixels":0,"passed":true,"eligible":true,"cleanCadence":true,"submission":"list"}
+  ],
+  "passed": true,
+  "provenance": {
+    "flutter": {
+      "flutterVersion": "3.44.4",
+      "frameworkRevision": "ad70ec4617166f1c38e5d2bfd388af71fda14f06",
+      "engineRevision": "a10d8ac38de835021c8d2f920dbf50a920ccc030",
+      "dartSdkVersion": "3.12.2"
+    },
+    "platform": {
+      "macOS": "15.6",
+      "architecture": "arm64",
+      "model": "Mac15,6",
+      "cpu": "Apple M3 Pro"
+    },
+    "benchmark": {
+      "revision": "f2a10bf0481d979771a5457bd7b44e201673d23c",
+      "dirty": true,
+      "sourceSha256": "6dc556404c1ca55c0c29531045e4de61c6ef5221180252f87726e7af342c9fb5"
+    },
+    "megasprite": {
+      "revision": "1e1fedd759efbe56b3cf6208e5ac952926a26f22",
+      "dirty": true,
+      "sourceSha256": "a74f36761b4f458eb218d2feb92be840771601386f09cd6acd1eb7721507d69a"
+    },
+    "localPackagePath": "../../megasprite",
+    "pixelChecks": "passed"
+  }
+}
