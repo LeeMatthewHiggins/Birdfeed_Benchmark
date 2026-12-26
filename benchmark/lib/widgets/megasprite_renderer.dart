@@ -46,35 +46,59 @@ class _MegaSpriteRendererState extends State<MegaSpriteRenderer>
   late final AnimationController _animationController;
   final List<Entity> _entities = [];
   Size _lastSize = Size.zero;
-  late final Stopwatch _stopwatch;
-  int _lastElapsedMicroseconds = 0;
+  final _stopwatch = Stopwatch()..start();
+  int _frameId = 0;
+  int? _lastDrawId;
+  int? _lastDrawMicros;
+  int _nextOverlayMicros = 0;
+  SpriteMetrics? _worstFrame;
   SpriteMetrics? _debugMetrics;
   final List<Sprite> _sprites = [];
   CustomPainter? _painter;
-  int? _lastSpriteSize;
 
-  static const Duration _kFrameDuration = Duration(milliseconds: 16);
+  static const _step = Duration(microseconds: 16667);
+  static const _overlayInterval = Duration(milliseconds: 250);
 
   @override
   void initState() {
     super.initState();
-    _stopwatch = Stopwatch()..start();
     _animationController = AnimationController(
       vsync: this,
-      duration: _kFrameDuration,
+      duration: _step,
     )..repeat();
   }
 
-  double _getDeltaTime() {
-    final currentMicroseconds = _stopwatch.elapsedMicroseconds;
-    final deltaMicroseconds = currentMicroseconds - _lastElapsedMicroseconds;
-    _lastElapsedMicroseconds = currentMicroseconds;
-
-    if (deltaMicroseconds == 0) {
-      return 0.016;
+  // Only a fresh draw produces a sample. Include the full time spent waiting
+  // for uploads, and leave preparation of the first frame out of the history.
+  void _recordDraw(int id, [SpriteMetrics? metrics]) {
+    if (id == _lastDrawId) return;
+    _lastDrawId = id;
+    final now = _stopwatch.elapsedMicroseconds;
+    final previous = _lastDrawMicros;
+    _lastDrawMicros = now;
+    if (previous != null) {
+      widget.fpsTracker
+          .recordFrame((now - previous) / Duration.microsecondsPerSecond);
     }
+    if (metrics == null) return;
 
-    return (deltaMicroseconds / 1000000.0).clamp(0.0, 0.1);
+    // Keep short overflow spikes visible between overlay refreshes.
+    if ((metrics.coverage?.affectedSprites ?? 0) >=
+        (_worstFrame?.coverage?.affectedSprites ?? 0)) {
+      _worstFrame = metrics;
+    }
+    if (now < _nextOverlayMicros) return;
+    _nextOverlayMicros = now + _overlayInterval.inMicroseconds;
+    final sample = _worstFrame;
+    _worstFrame = null;
+    final visible =
+        widget.showDebugOverlay || (sample?.coverage?.hasDrops ?? false);
+    if (!visible && _debugMetrics == null) return;
+    final painter = _painter;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || painter != _painter) return;
+      setState(() => _debugMetrics = visible ? sample : null);
+    });
   }
 
   @override
@@ -83,30 +107,42 @@ class _MegaSpriteRendererState extends State<MegaSpriteRenderer>
     if (oldWidget.instanceCount != widget.instanceCount ||
         oldWidget.cellSize != widget.cellSize ||
         oldWidget.spriteSize != widget.spriteSize ||
-        oldWidget.atlas != widget.atlas) {
-      _debugMetrics = null;
-      _disposePainter();
-      _generateParticles();
+        oldWidget.atlas != widget.atlas ||
+        oldWidget.shader != widget.shader ||
+        oldWidget.painterType != widget.painterType ||
+        oldWidget.world != widget.world ||
+        oldWidget.spriteLocations != widget.spriteLocations) {
+      _clearScene(oldWidget.world);
     }
   }
 
-  void _disposePainter() {
+  void _clearScene(BenchmarkWorld world) {
     final painter = _painter;
     if (painter is MegaSpriteAtlasPainter) {
       painter.dispose();
+    } else if (painter is MegaSpriteShaderPainter) {
+      painter.dispose();
     }
     _painter = null;
+    for (final entity in _entities) {
+      world.destroyEntity(entity);
+    }
+    _entities.clear();
+    _sprites.clear();
+    _lastSize = Size.zero;
+    _frameId = 0;
+    _lastDrawId = null;
+    _lastDrawMicros = null;
+    _debugMetrics = null;
+    _worstFrame = null;
+    _nextOverlayMicros = 0;
   }
 
   void _updateSprites() {
     if (_entities.isEmpty) return;
 
-    final deltaSeconds = _getDeltaTime();
-    final deltaMicroseconds = (deltaSeconds * 1000000).round();
-    final delta = Duration(microseconds: deltaMicroseconds);
-
-    widget.fpsTracker.recordFrame(deltaSeconds);
-    widget.world.update(delta: delta);
+    _frameId++;
+    widget.world.update(delta: _step);
 
     _sprites.clear();
     for (final entity in _entities) {
@@ -115,16 +151,21 @@ class _MegaSpriteRendererState extends State<MegaSpriteRenderer>
 
       if (position == null || spriteRect == null) continue;
 
-      final spriteSize = widget.spriteSize.toDouble();
-      final left = position.x - spriteSize / 2;
-      final top = position.y - spriteSize / 2;
+      // drawRawAtlas uses uniform scale. Pass the same logical aspect ratio
+      // to the shader even for non-square and rotated source rectangles.
+      final source = spriteRect.sourceRect;
+      if (source.isEmpty) continue;
+      final scale = widget.spriteSize / source.longestSide;
+      final width = (spriteRect.rotated ? source.height : source.width) * scale;
+      final height =
+          (spriteRect.rotated ? source.width : source.height) * scale;
 
       final sprite = Sprite(
         rect: Rect.fromLTWH(
-          left,
-          top,
-          spriteSize,
-          spriteSize,
+          position.x - width / 2,
+          position.y - height / 2,
+          width,
+          height,
         ),
         sourceRect: spriteRect.sourceRect,
         rotated: spriteRect.rotated,
@@ -136,11 +177,6 @@ class _MegaSpriteRendererState extends State<MegaSpriteRenderer>
   CustomPainter? _getPainter() {
     if (widget.atlas == null || _entities.isEmpty) return null;
 
-    if (_lastSpriteSize != widget.spriteSize) {
-      _painter = null;
-      _lastSpriteSize = widget.spriteSize;
-    }
-
     if (widget.painterType == MegaSpritePainterType.shader) {
       final shader = widget.shader;
       if (shader == null) return null;
@@ -151,25 +187,18 @@ class _MegaSpriteRendererState extends State<MegaSpriteRenderer>
         shader: shader,
         cellSize: widget.cellSize,
         onBeforePaint: _updateSprites,
-        onMetricsUpdate: (metrics) {
-          if (!widget.showDebugOverlay) return;
-
-          if (_debugMetrics == null) {
-            _debugMetrics = metrics;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) setState(() {});
-            });
-          } else {
-            _debugMetrics = metrics;
-          }
-        },
+        frameId: () => _frameId,
+        onFrameDrawn: _recordDraw,
         repaint: _animationController,
       );
     } else {
       return _painter ??= MegaSpriteAtlasPainter(
         sprites: _sprites,
         atlas: widget.atlas!,
-        onBeforePaint: _updateSprites,
+        onBeforePaint: () {
+          _updateSprites();
+          if (_sprites.isNotEmpty) _recordDraw(_frameId);
+        },
         repaint: _animationController,
       );
     }
@@ -178,29 +207,17 @@ class _MegaSpriteRendererState extends State<MegaSpriteRenderer>
   @override
   void dispose() {
     _animationController.dispose();
-    _disposePainter();
-    for (final entity in _entities) {
-      widget.world.destroyEntity(entity);
-    }
-    _entities.clear();
+    _clearScene(widget.world);
     super.dispose();
   }
 
   void _generateParticles() {
-    for (final entity in _entities) {
-      widget.world.destroyEntity(entity);
-    }
-    _entities.clear();
-
-    if (_lastSize.width <= 0 || _lastSize.height <= 0) {
-      return;
-    }
-
     final atlas = widget.atlas;
     if (atlas == null) return;
 
     final spriteLocations = widget.spriteLocations;
-    final random = Random();
+    final random = Random(42);
+    final motion = Random(42);
 
     final shader = widget.shader;
     if (shader == null) return;
@@ -231,21 +248,15 @@ class _MegaSpriteRendererState extends State<MegaSpriteRenderer>
       }
 
       final entity = widget.world.createSpriteShaderEntity(
+        random: motion,
         content: content,
-        spriteRect: SpriteRectComponent(sourceRect: sourceRect, rotated: rotated),
+        spriteRect:
+            SpriteRectComponent(sourceRect: sourceRect, rotated: rotated),
         boundsWidth: _lastSize.width,
         boundsHeight: _lastSize.height,
         spriteSize: widget.spriteSize.toDouble(),
       );
       _entities.add(entity);
-    }
-
-    if (widget.painterType == MegaSpritePainterType.atlas) {
-      _updateSprites();
-    }
-
-    if (mounted) {
-      setState(() {});
     }
   }
 
@@ -254,12 +265,27 @@ class _MegaSpriteRendererState extends State<MegaSpriteRenderer>
     return LayoutBuilder(
       builder: (context, constraints) {
         final newSize = Size(constraints.maxWidth, constraints.maxHeight);
+        final unsupported =
+            widget.painterType == MegaSpritePainterType.shader &&
+                !MegaSpriteShaderPainter.supportsGrid(newSize, widget.cellSize);
 
         if (_lastSize != newSize) {
+          _clearScene(widget.world);
           _lastSize = newSize;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
+          widget.fpsTracker.reset();
+          if (!unsupported && !newSize.isEmpty && newSize.isFinite) {
             _generateParticles();
-          });
+          }
+        }
+
+        if (unsupported) {
+          return const Center(
+            child: Text(
+              'This shader grid exceeds the texture limit. Increase the cell size or switch to Atlas.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white),
+            ),
+          );
         }
 
         if (_entities.isEmpty || widget.atlas == null) {
@@ -280,10 +306,13 @@ class _MegaSpriteRendererState extends State<MegaSpriteRenderer>
                 child: Container(),
               ),
             ),
-            if (widget.showDebugOverlay && _debugMetrics != null)
+            if (_debugMetrics != null &&
+                (widget.showDebugOverlay ||
+                    (_debugMetrics!.coverage?.hasDrops ?? false)))
               SpriteDebugOverlay(
                 metrics: _debugMetrics!,
                 cellSize: widget.cellSize,
+                showGrid: widget.showDebugOverlay,
               ),
           ],
         );

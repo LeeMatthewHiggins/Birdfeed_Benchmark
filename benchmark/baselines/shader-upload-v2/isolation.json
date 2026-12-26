@@ -1,0 +1,163 @@
+{
+  "mode": "macOS profile",
+  "seed": 42,
+  "workload": "grid100k",
+  "warmup": 32,
+  "measuredTicks": 600,
+  "order": "Rotate first encoder by one on every tick",
+  "stages": [
+    "encodeUs measures encodeBatch only",
+    "imageReadyUs measures uploadTexture until its Future completes",
+    "totalUs includes both, excluding input updates, frame presentation and pixel readback"
+  ],
+  "runs": [
+    {
+      "control": {
+        "uploadBytes": 1260288,
+        "encodeUs": {
+          "p50": 1047,
+          "p95": 1078,
+          "p99": 1101
+        },
+        "imageReadyUs": {
+          "p50": 282,
+          "p95": 341,
+          "p99": 369
+        },
+        "totalUs": {
+          "p50": 1313,
+          "p95": 1409,
+          "p99": 1441
+        }
+      },
+      "two": {
+        "uploadBytes": 840960,
+        "encodeUs": {
+          "p50": 1015,
+          "p95": 1046,
+          "p99": 1073
+        },
+        "imageReadyUs": {
+          "p50": 214,
+          "p95": 260,
+          "p99": 301
+        },
+        "totalUs": {
+          "p50": 1219,
+          "p95": 1301,
+          "p99": 1360
+        }
+      },
+      "one": {
+        "uploadBytes": 421632,
+        "encodeUs": {
+          "p50": 1074,
+          "p95": 1108,
+          "p99": 1121
+        },
+        "imageReadyUs": {
+          "p50": 134,
+          "p95": 228,
+          "p99": 256
+        },
+        "totalUs": {
+          "p50": 1208,
+          "p95": 1315,
+          "p99": 1359
+        }
+      },
+      "fused": {
+        "uploadBytes": 421632,
+        "encodeUs": {
+          "p50": 931,
+          "p95": 961,
+          "p99": 982
+        },
+        "imageReadyUs": {
+          "p50": 147,
+          "p95": 195,
+          "p99": 249
+        },
+        "totalUs": {
+          "p50": 1074,
+          "p95": 1141,
+          "p99": 1194
+        }
+      }
+    },
+    {
+      "control": {
+        "uploadBytes": 1260288,
+        "encodeUs": {
+          "p50": 1049,
+          "p95": 1071,
+          "p99": 1081
+        },
+        "imageReadyUs": {
+          "p50": 278,
+          "p95": 332,
+          "p99": 351
+        },
+        "totalUs": {
+          "p50": 1310,
+          "p95": 1393,
+          "p99": 1410
+        }
+      },
+      "two": {
+        "uploadBytes": 840960,
+        "encodeUs": {
+          "p50": 1023,
+          "p95": 1045,
+          "p99": 1054
+        },
+        "imageReadyUs": {
+          "p50": 213,
+          "p95": 251,
+          "p99": 266
+        },
+        "totalUs": {
+          "p50": 1224,
+          "p95": 1287,
+          "p99": 1302
+        }
+      },
+      "one": {
+        "uploadBytes": 421632,
+        "encodeUs": {
+          "p50": 1081,
+          "p95": 1105,
+          "p99": 1117
+        },
+        "imageReadyUs": {
+          "p50": 130,
+          "p95": 223,
+          "p99": 240
+        },
+        "totalUs": {
+          "p50": 1210,
+          "p95": 1300,
+          "p99": 1330
+        }
+      },
+      "fused": {
+        "uploadBytes": 421632,
+        "encodeUs": {
+          "p50": 936,
+          "p95": 958,
+          "p99": 970
+        },
+        "imageReadyUs": {
+          "p50": 145,
+          "p95": 179,
+          "p99": 226
+        },
+        "totalUs": {
+          "p50": 1075,
+          "p95": 1127,
+          "p99": 1178
+        }
+      }
+    }
+  ]
+}

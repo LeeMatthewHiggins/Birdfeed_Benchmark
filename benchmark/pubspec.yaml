@@ -15,7 +15,8 @@ dependencies:
     sdk: flutter
   google_fonts: ^6.2.1
   image: ^4.0.0
-  megasprite: ^0.1.0
+  megasprite:
+    path: ../../megasprite
   rive: 0.14.0-dev.13
   rive_native: any
 

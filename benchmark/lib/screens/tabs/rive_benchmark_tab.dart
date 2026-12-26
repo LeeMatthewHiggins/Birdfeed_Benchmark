@@ -32,7 +32,6 @@ class _RiveBenchmarkTabState extends State<RiveBenchmarkTab> {
   void initState() {
     super.initState();
     _useBatching = !kIsWeb;
-    _riveService.initialize();
   }
 
   @override

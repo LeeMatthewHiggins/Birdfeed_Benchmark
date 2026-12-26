@@ -52,9 +52,10 @@ final class BenchmarkWorld {
   static const double _minVelocity = 20;
   static const double _maxVelocity = 400;
 
-  double _randomVelocity() {
-    return (_minVelocity + _random.nextDouble() * (_maxVelocity - _minVelocity)) *
-        (_random.nextBool() ? 1 : -1);
+  double _randomVelocity([Random? random]) {
+    final rng = random ?? _random;
+    return (_minVelocity + rng.nextDouble() * (_maxVelocity - _minVelocity)) *
+        (rng.nextBool() ? 1 : -1);
   }
 
   Entity createRiveEntity({
@@ -90,8 +91,8 @@ final class BenchmarkWorld {
     final velocityY = _randomVelocity();
 
     final initialFrameIndex = _random.nextInt(content.frames.length);
-    final initialElapsedTime = _random.nextDouble() *
-        content.frameDurations[initialFrameIndex];
+    final initialElapsedTime =
+        _random.nextDouble() * content.frameDurations[initialFrameIndex];
 
     return _world.createEntity({
       PositionComponent(x: x, y: y),
@@ -110,16 +111,19 @@ final class BenchmarkWorld {
   }
 
   Entity createSpriteShaderEntity({
+    required Random random,
     required SpriteShaderContentComponent content,
     required SpriteRectComponent spriteRect,
     required double boundsWidth,
     required double boundsHeight,
     required double spriteSize,
   }) {
-    final x = _random.nextDouble() * boundsWidth;
-    final y = _random.nextDouble() * boundsHeight;
-    final velocityX = _randomVelocity();
-    final velocityY = _randomVelocity();
+    final x = spriteSize / 2 +
+        random.nextDouble() * max(0.0, boundsWidth - spriteSize);
+    final y = spriteSize / 2 +
+        random.nextDouble() * max(0.0, boundsHeight - spriteSize);
+    final velocityX = _randomVelocity(random);
+    final velocityY = _randomVelocity(random);
 
     return _world.createEntity({
       PositionComponent(x: x, y: y),

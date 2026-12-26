@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:benchmark/ecs/benchmark_world.dart';
+import 'package:benchmark/megasprite/baseline_page.dart';
 import 'package:benchmark/services/fps_tracker.dart';
 import 'package:benchmark/services/sprite_shader_benchmark_service.dart';
 import 'package:benchmark/widgets/cell_size_slider.dart';
@@ -8,6 +9,7 @@ import 'package:benchmark/widgets/file_drop_zone.dart';
 import 'package:benchmark/widgets/fps_graph_overlay.dart';
 import 'package:benchmark/widgets/instance_count_slider.dart';
 import 'package:benchmark/widgets/megasprite_renderer.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:megasprite/megasprite.dart';
 
@@ -64,8 +66,7 @@ class _MegaSpriteBenchmarkTabState extends State<MegaSpriteBenchmarkTab> {
     });
 
     try {
-      await for (final progress
-          in _spriteShaderService.generateEmojiAtlas()) {
+      await for (final progress in _spriteShaderService.generateEmojiAtlas()) {
         if (mounted) {
           setState(() {
             _buildProgress = progress;
@@ -134,23 +135,42 @@ class _MegaSpriteBenchmarkTabState extends State<MegaSpriteBenchmarkTab> {
                   '.zip',
                 ],
                 fileName: _loadedFileName,
+                fileDescription: 'an image or atlas ZIP',
               ),
             ),
             const SizedBox(width: 16),
-            ElevatedButton.icon(
-              onPressed: _isGenerating ? null : _handleGenerateEmojiAtlas,
-              icon: _isGenerating
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.emoji_emotions),
-              label: Text(
-                _isGenerating
-                    ? _buildProgress?.message ?? 'Building...'
-                    : 'Generate Emoji Atlas',
-              ),
+            Column(
+              children: [
+                if (!kIsWeb)
+                  FilledButton.icon(
+                    onPressed: _isGenerating
+                        ? null
+                        : () => Navigator.of(context).push<void>(
+                              PageRouteBuilder<void>(
+                                transitionDuration: Duration.zero,
+                                pageBuilder: (_, __, ___) =>
+                                    const BaselinePage(),
+                              ),
+                            ),
+                    icon: const Icon(Icons.speed),
+                    label: const Text('Run baselines'),
+                  ),
+                ElevatedButton.icon(
+                  onPressed: _isGenerating ? null : _handleGenerateEmojiAtlas,
+                  icon: _isGenerating
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.emoji_emotions),
+                  label: Text(
+                    _isGenerating
+                        ? _buildProgress?.message ?? 'Building...'
+                        : 'Generate Emoji Atlas',
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -182,7 +202,7 @@ class _MegaSpriteBenchmarkTabState extends State<MegaSpriteBenchmarkTab> {
               ),
               const SizedBox(width: 24),
               const Text(
-                'Debug Overlay:',
+                'Grid',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -267,14 +287,6 @@ class _RenderTypeSelector extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'Render Type:',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(width: 12),
         SegmentedButton<MegaSpritePainterType>(
           segments: const [
             ButtonSegment(

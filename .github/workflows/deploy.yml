@@ -11,13 +11,25 @@ permissions:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: birdfeed_benchmark
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: birdfeed_benchmark
+
+      - uses: actions/checkout@v4
+        with:
+          repository: LeeMatthewHiggins/megasprite
+          ref: c77ab2329566d6f14e4ded9c969a5f5857c04c48
+          path: megasprite
+          persist-credentials: false
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.0'
+          flutter-version: '3.44.4'
           channel: 'stable'
 
       - name: Install dependencies
